@@ -47,6 +47,8 @@ describe("which paths need a locale", () => {
     "/robots.txt",
     "/LICENCA.md",
     "/globe/land.bin",
+    "/.well-known/openid-configuration",
+    "/.well-known/oauth-authorization-server",
   ])("%s doesn't", (path) => {
     expect(needsLocale.test(path)).toBe(false);
   });

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { defineLocales } from "@sharadox/internationalization-web-library/locale";
 
-const LOCALES = defineLocales({ locales: ["en", "pt"], defaultLocale: "en", languageTags: { pt: "pt-PT" } });
+const LOCALES = defineLocales({ locales: ["en", "pt"], defaultLocale: "en" });
 
 describe("defineLocales", () => {
   test("keeps the configuration with a default cookie", () => {
@@ -25,14 +25,33 @@ describe("defineLocales", () => {
     expect(LOCALES.isLocale(value)).toBe(expected);
   });
 
-  test("gives language tags and Open Graph locales, with defaults", () => {
-    expect(LOCALES.languageTag("pt")).toBe("pt-PT");
+  test("gives bare language tags, regional tags for formatting and Open Graph locales", () => {
+    expect(LOCALES.languageTag("pt")).toBe("pt");
     expect(LOCALES.languageTag("en")).toBe("en");
+    expect(LOCALES.regionalTag("pt")).toBe("pt-PT");
+    expect(LOCALES.regionalTag("en")).toBe("en-US");
     expect(LOCALES.openGraphLocale("pt")).toBe("pt_PT");
     expect(LOCALES.openGraphLocale("en")).toBe("en_US");
-    const custom = defineLocales({ locales: ["en", "xx"], defaultLocale: "en", openGraphLocales: { en: "en_US" } });
-    expect(custom.openGraphLocale("en")).toBe("en_US");
+    const custom = defineLocales({
+      locales: ["en", "pt", "xx"],
+      defaultLocale: "en",
+      regionalTags: { pt: "pt-BR" },
+      openGraphLocales: { en: "en_GB" },
+    });
+    expect(custom.regionalTag("pt")).toBe("pt-BR");
+    expect(custom.openGraphLocale("pt")).toBe("pt_BR");
+    expect(custom.openGraphLocale("en")).toBe("en_GB");
     expect(custom.openGraphLocale("xx")).toBe("xx");
+  });
+
+  test("resolves any language tag to a published locale: exact, then its base language, then the default", () => {
+    expect(LOCALES.resolveLocale("pt-PT")).toBe("pt");
+    expect(LOCALES.resolveLocale("en-GB")).toBe("en");
+    expect(LOCALES.resolveLocale("fr")).toBe("en");
+    const regional = defineLocales({ locales: ["en", "pt", "pt-PT"], defaultLocale: "en" });
+    expect(regional.resolveLocale("pt-PT")).toBe("pt-PT");
+    expect(regional.languageTag("pt-PT")).toBe("pt-PT");
+    expect(regional.regionalTag("pt-PT")).toBe("pt-PT");
   });
 
   test("builds static params, localized paths and hreflang alternates", () => {

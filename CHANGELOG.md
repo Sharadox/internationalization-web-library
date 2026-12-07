@@ -17,3 +17,46 @@ Workflows from git-hub-action-library v0.2.2: npm Trusted Publishing only
 ## 0.4.0
 
 LanguageSwitch: the EN / PT group of LocaleLinks both client sites wrote
+
+## 0.3.1
+
+- No side effects declared (#23)
+
+## 0.3.0
+
+- splitPath: an address's language and the rest of it (0.3.0) (#21)
+
+## 0.2.4
+
+- Workflows from the shared source (#17)
+- Workflows from the shared source (#18)
+- Latest Sharadox libraries: web-library ^0.8.0 (#20)
+
+## 0.2.3
+
+- English shares as en_US (0.2.3) (#13)
+
+## 0.2.2
+
+- Language switch keeps the reader on the same text (0.2.2) (#11)
+
+## 0.2.1
+
+- The language switch waits with timers (0.2.1) (#9)
+
+## 0.2.0
+
+- Security policy; shared actions 0.1.6 (third-party actions pinned) (#5)
+- Switch language in place, with the text animating (0.2.0) (#7)
+
+## 0.1.2
+
+- American English; engines follows the Node.js LTS (#3)
+
+## 0.1.1
+
+- Every address without a locale gets one (0.1.1) (#1)
+
+## 0.1.0
+
+- Start internationalization-web-library (0.1.0)

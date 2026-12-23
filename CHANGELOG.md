@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/internationalization-web-library`, newest first.
 
+## 0.5.1
+
+Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.
+
 ## 0.5.0
 
 Bare language tags: languageTag is the locale itself (`pt`, `en`) and the languageTags option is gone. New regionalTag (`pt-PT`, `en-US`: American English) for Intl numbers and dates, openGraphLocale from it (`pt_PT`, `en_US`), and resolveLocale for any tag (exact, then base language, then default: `pt-PT` → `pt` → `en`), also as `/language-tag`.

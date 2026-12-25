@@ -82,6 +82,24 @@ describe("keeping the reader on the same text", () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 640 + 90, behavior: "instant" });
   });
 
+  test("finds the same text again when a pinned menu, open at the click, is gone from the new page", async () => {
+    const menu = `<nav style="position:fixed"><a>About</a><a>Services</a><a>PT</a></nav>`;
+    document.body.innerHTML = `<header style="position:fixed"><a>Menu</a></header>${menu}<h2>About</h2><h2 class="where">Process</h2>`;
+    let shift = 0;
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      const where = this.classList.contains("where");
+      return { ...box(true), top: where ? 200 + shift : -400, bottom: where ? 300 + shift : -300 };
+    });
+    const navigate = vi.fn(() => {
+      // The menu closed with the click: the new page has no pinned menu before its text.
+      document.body.innerHTML = `<header style="position:fixed"><a>Menu</a></header><h2>Sobre</h2><h2 class="where">Processo</h2>`;
+      document.documentElement.lang = "pt";
+      shift = 90;
+    });
+    await switchLocale({ href: "/pt", navigate });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 640 + 90, behavior: "instant" });
+  });
+
   test("keeps the plain scroll position when no page text is on screen", async () => {
     document.body.innerHTML = `<div class="empty"></div>`;
     vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue(box(false));

@@ -3,14 +3,14 @@ import type { LocaleRedirect } from "@sharadox/internationalization-web-library/
 
 /**
  * The paths that need a locale: everything except paths that already start with one, Next.js and Vercel internals
- * (`_next`, `_vercel`, `api`), the root icons (`icon`, `apple-icon`) and files (a name with an extension, such as
- * `sitemap.xml` or `robots.txt`). A Next.js path pattern (lookaheads only, no capturing groups).
+ * (`_next`, `_vercel`, `api`), standard addresses (`.well-known`), the root icons (`icon`, `apple-icon`) and files (a
+ * name with an extension, such as `sitemap.xml` or `robots.txt`). A Next.js path pattern (lookaheads only, no capturing groups).
  *
  * @example
  * new RegExp(`^/(?:${pathWithoutLocale(["en", "pt"])})$`).test("/license"); // true
  */
 export function pathWithoutLocale(locales: readonly string[]): string {
-  return `(?!(?:${locales.join("|")})(?:/|$))(?!(?:_next|_vercel|api)(?:/|$))(?!(?:icon|apple-icon)$)(?!.*\\.[a-zA-Z0-9]+$).+`;
+  return `(?!(?:${locales.join("|")})(?:/|$))(?!(?:_next|_vercel|api|\\.well-known)(?:/|$))(?!(?:icon|apple-icon)$)(?!.*\\.[a-zA-Z0-9]+$).+`;
 }
 
 /**

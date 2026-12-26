@@ -3,14 +3,15 @@
 > One locale configuration → every i18n helper for Next.js App Router sites with /[locale] routes.
 
 - `/language-switch`: <LanguageSwitch locales locale path? label cookie? element?="div"|"span" className?> — one LocaleLink per locale (EN / PT) in a labelled group, the shown one aria-current; unstyled
-- `defineLocales({ locales: ["en","pt"], defaultLocale: "en", cookie?: "locale", languageTags?: { pt: "pt-PT" }, openGraphLocales? })` from `/locale` → { locales, defaultLocale, cookie, isLocale(value), languageTag(locale), openGraphLocale(locale), splitPath(address) → { locale, path } (default locale and "/" when the first segment isn't a locale), staticParams(), localePath(locale, path?), alternates(path?) }
+- `defineLocales({ locales: ["en","pt"], defaultLocale: "en", cookie?: "locale", regionalTags?, openGraphLocales? })` from `/locale` → { locales, defaultLocale, cookie, isLocale(value), languageTag(locale) (the bare locale: `pt`, for <html lang>/hreflang), regionalTag(locale) (`pt-PT`, `en-US`: for Intl numbers and dates), openGraphLocale(locale) (`pt_PT`, `en_US`), resolveLocale(tag) (exact → base language → default: `pt-PT` → `pt` → `en`), splitPath(address) → { locale, path } (default locale and "/" when the first segment isn't a locale), staticParams(), localePath(locale, path?), alternates(path?) }
+- `regionalTag(tag)`, `resolveLocale(tag, locales, defaultLocale)` from `/language-tag`
 - `translate({ en, pt }, locale)` from `/translate`
 - `localeRedirects(LOCALES)` from `/locale-redirect` → next.config redirects for "/": cookie → Accept-Language → default (permanent: false)
 - `rememberLocale(locale, cookie?)` from `/locale-preference` (cookie, 1 year)
 - `<LocaleLink locale current cookie className>` from `/locale-link` ("use client", next/link, remembers choice)
 - Types: Translated<Locale>, LocaleOptions, Locales from `/locale/type`
-- Peer deps: next, react. License: Sharadox Open Source License 0.1.0
-- /locale-redirect localeRedirects(LOCALES) redirects "/" and every path without a locale (except _next, _vercel, api, icon, apple-icon and files with an extension) to the remembered → browser → default locale; pathWithoutLocale(locales) is the path pattern
+- Peer deps: next, react. License: Sharadox Open Source License 0.3.0
+- /locale-redirect localeRedirects(LOCALES) redirects "/" and every path without a locale (except _next, _vercel, api, .well-known, icon, apple-icon and files with an extension) to the remembered → browser → default locale; pathWithoutLocale(locales) is the path pattern
 - /locale-switch switchLocale({ href, navigate, timeoutMilliseconds=3000 }): in-place language switch (scroll kept, beginSoftNavigation, view transition on changed visible text, canvases cross-fade); LocaleLink uses it (router.push scroll:false)
 - /locale-transition-style <LocaleTransitionStyle css? /> in <head>: default animation (LOCALE_TRANSITION_CSS)
 - switchLocale (0.2.2) keeps the reader on the same text (anchors on the first non-fixed page text at the top of the screen) and clears the soft-navigation mark 4s later

@@ -9,9 +9,12 @@ export interface LocaleOptions<Locale extends string> {
   defaultLocale: NoInfer<Locale>;
   /** Cookie that remembers a manual choice; `"locale"` by default. */
   cookie?: string;
-  /** `<html lang>` tag per locale when it isn't the locale itself, for example `{ pt: "pt-PT" }`. */
-  languageTags?: Partial<Record<NoInfer<Locale>, string>>;
-  /** Open Graph locale per locale (`og:locale`), for example `{ pt: "pt_PT" }`; `en_US`-style defaults otherwise (American English for English). */
+  /**
+   * The tag with a region per locale, for `Intl` numbers and dates, when the usual one isn't right, for example
+   * `{ pt: "pt-BR" }`; `pt-PT` and `en-US` (American English) by default (see `regionalTag`).
+   */
+  regionalTags?: Partial<Record<NoInfer<Locale>, string>>;
+  /** Open Graph locale per locale (`og:locale`), for example `{ en: "en_GB" }`; the regional tag's by default (`pt_PT`, `en_US`). */
   openGraphLocales?: Partial<Record<NoInfer<Locale>, string>>;
 }
 
@@ -22,8 +25,12 @@ export interface Locales<Locale extends string> {
   readonly cookie: string;
   /** Narrows an untrusted value (a route segment, a form field) to a published locale. */
   isLocale(value: unknown): value is Locale;
-  /** The BCP 47 tag for `<html lang>` and structured data. */
+  /** The BCP 47 tag for `<html lang>`, hreflang and structured data: the locale itself (`pt`, `en`). */
   languageTag(locale: Locale): string;
+  /** The tag with a region, for `Intl` numbers and dates: `pt-PT`, `en-US` (see `regionalTag`). */
+  regionalTag(locale: Locale): string;
+  /** The published locale for any language tag: exact, else its base language (`pt-PT` → `pt`), else the default. */
+  resolveLocale(tag: string | undefined): Locale;
   /** The Open Graph locale (`og:locale`). */
   openGraphLocale(locale: Locale): string;
   /**

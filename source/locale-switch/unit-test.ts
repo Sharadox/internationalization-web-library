@@ -43,7 +43,7 @@ const navigateTo = (title: string, language: string) =>
 
 describe("switchLocale without view transitions", () => {
   test("navigates, keeps the scroll position and marks a soft navigation", async () => {
-    const navigate = navigateTo("Tecnologias", "pt-PT");
+    const navigate = navigateTo("Tecnologias", "pt");
     await switchLocale({ href: "/pt", navigate });
     expect(navigate).toHaveBeenCalledWith("/pt");
     expect(scrollTo).toHaveBeenCalledWith({ top: 640, behavior: "instant" });
@@ -61,7 +61,7 @@ describe("switchLocale without view transitions", () => {
     const startViewTransition = vi.fn();
     Object.assign(document, { startViewTransition });
     vi.mocked(window.matchMedia).mockReturnValue({ matches: true } as MediaQueryList);
-    await switchLocale({ href: "/pt", navigate: navigateTo("Tecnologias", "pt-PT") });
+    await switchLocale({ href: "/pt", navigate: navigateTo("Tecnologias", "pt") });
     expect(startViewTransition).not.toHaveBeenCalled();
   });
 });
@@ -75,7 +75,7 @@ describe("keeping the reader on the same text", () => {
     });
     const navigate = vi.fn(() => {
       document.body.innerHTML = `<header style="position:fixed"><a class="menu">Menu</a></header><h2 class="where">Processo</h2>`;
-      document.documentElement.lang = "pt-PT";
+      document.documentElement.lang = "pt";
       shift = 90; // the translation above made the page taller
     });
     await switchLocale({ href: "/pt", navigate });
@@ -85,13 +85,13 @@ describe("keeping the reader on the same text", () => {
   test("keeps the plain scroll position when no page text is on screen", async () => {
     document.body.innerHTML = `<div class="empty"></div>`;
     vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue(box(false));
-    await switchLocale({ href: "/pt", navigate: vi.fn(() => (document.documentElement.lang = "pt-PT")) });
+    await switchLocale({ href: "/pt", navigate: vi.fn(() => (document.documentElement.lang = "pt")) });
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 640, behavior: "instant" });
   });
 
   test("clears the soft-navigation mark once skipped entrances would have finished", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const done = switchLocale({ href: "/pt", navigate: navigateTo("Tecnologias", "pt-PT") });
+    const done = switchLocale({ href: "/pt", navigate: navigateTo("Tecnologias", "pt") });
     await vi.advanceTimersByTimeAsync(100);
     await done;
     expect(document.documentElement.hasAttribute(SOFT_NAVIGATION_ATTRIBUTE)).toBe(true);
@@ -119,7 +119,7 @@ describe("switchLocale with view transitions", () => {
         return { finished };
       },
     });
-    await switchLocale({ href: "/pt", navigate: navigateTo("Tecnologias", "pt-PT") });
+    await switchLocale({ href: "/pt", navigate: navigateTo("Tecnologias", "pt") });
     expect(during).toEqual({
       title: `${LOCALE_TEXT_CLASS}-0`,
       same: "",
@@ -139,7 +139,7 @@ describe("switchLocale with view transitions", () => {
     });
     const navigate = vi.fn(() => {
       document.body.innerHTML = `<h2 class="title">Tecnologias</h2>`;
-      document.documentElement.lang = "pt-PT";
+      document.documentElement.lang = "pt";
     });
     await switchLocale({ href: "/pt", navigate });
     expect(title).toBe("");

@@ -42,11 +42,17 @@ function pinned(element: Element): boolean {
   return false;
 }
 
-/** The first piece of page text at the top of the screen, and where it sits, to keep the reader on it. */
+/**
+ * The page's own text, without what is pinned to the screen: a menu open at the click is gone from the new page, so
+ * counting it would point at other text there.
+ */
+const pageText = (elements: Element[]): Element[] => elements.filter((element) => !pinned(element));
+
+/** The first piece of page text at the top of the screen (its place in `pageText`), and where it sits. */
 function scrollAnchor(elements: Element[]): { index: number; top: number } | null {
-  for (const [index, element] of elements.entries()) {
+  for (const [index, element] of pageText(elements).entries()) {
     const box = element.getBoundingClientRect();
-    if (box.bottom > 0 && box.height > 0 && box.top < innerHeight && !pinned(element)) return { index, top: box.top };
+    if (box.bottom > 0 && box.height > 0 && box.top < innerHeight) return { index, top: box.top };
   }
   return null;
 }
@@ -95,7 +101,7 @@ export async function switchLocale({ href, navigate, timeoutMilliseconds = 3000 
     // Let the new page finish committing (layout effects, styles) before it is shown.
     await pause(32);
     // Keep the reader on the same text: translations change sizes above it, so a plain scroll offset drifts.
-    const same = anchor ? textElements()[anchor.index] : undefined;
+    const same = anchor ? pageText(textElements())[anchor.index] : undefined;
     const top = same ? scrollY + same.getBoundingClientRect().top - anchor!.top : scroll;
     scrollTo({ top, behavior: "instant" });
     markSoftNavigationDocument();

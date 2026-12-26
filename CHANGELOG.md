@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/internationalization-web-library`, newest first.
 
+## 0.5.2
+
+switchLocale keeps the reader on the same text when a pinned menu, open at the click, is gone from the new page (anchors count only the page's own text).
+
 ## 0.5.1
 
 Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.

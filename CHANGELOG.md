@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/internationalization-web-library`, newest first.
 
+## 0.6.0
+
+LocaleTransitionStyle takes an optional nonce, put on its style element, for sites with a nonce-based Content-Security-Policy; without it the output is unchanged.
+
 ## 0.5.2
 
 switchLocale keeps the reader on the same text when a pinned menu, open at the click, is gone from the new page (anchors count only the page's own text).

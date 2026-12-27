@@ -16,11 +16,14 @@ export const LOCALE_TRANSITION_CSS = `
 
 /**
  * Put once in `<head>`: how text changes when the language switches (see `switchLocale` and `LocaleLink`). Pass
- * `css` to replace the default look.
+ * `css` to replace the default look, and, under a nonce-based Content-Security-Policy, the request's `nonce` (put on
+ * the `<style>`; without one it carries no attribute).
  *
  * @example
  * <head><LocaleTransitionStyle /></head>
+ * @example
+ * <head><LocaleTransitionStyle nonce={(await headers()).get("x-nonce") ?? undefined} /></head>
  */
-export function LocaleTransitionStyle({ css = LOCALE_TRANSITION_CSS }: LocaleTransitionStyleProperties) {
-  return <style dangerouslySetInnerHTML={{ __html: css }} />;
+export function LocaleTransitionStyle({ css = LOCALE_TRANSITION_CSS, nonce }: LocaleTransitionStyleProperties) {
+  return <style nonce={nonce} dangerouslySetInnerHTML={{ __html: css }} />;
 }

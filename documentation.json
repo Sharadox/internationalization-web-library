@@ -1,0 +1,577 @@
+{
+  "name": "@sharadox/internationalization-web-library",
+  "description": "Languages for websites: one locale configuration, translations, language tags, hreflang alternates, remembered manual choices, locale redirects for Next.js and an unstyled locale link.",
+  "homepage": "https://sharadox.com/en/documentation/internationalization-web-library",
+  "install": "pnpm add @sharadox/internationalization-web-library",
+  "guide": "Languages for websites, defined once. One locale configuration gives every helper a multilingual Next.js site needs, so adding a language is one entry in a list, plus its translations.\n\n## Use\n\n```ts\n// content/locale.ts\nimport { defineLocales } from \"@sharadox/internationalization-web-library/locale\";\n\nexport const LOCALES = defineLocales({ locales: [\"en\", \"pt\"], defaultLocale: \"en\" });\nexport type Locale = (typeof LOCALES.locales)[number];\n```\n\n```ts\n// next.config.ts: `/` opens in the remembered language, then the browser's, then the default\nimport { localeRedirects } from \"@sharadox/internationalization-web-library/locale-redirect\";\nexport default { redirects: async () => localeRedirects(LOCALES) };\n```\n\n```tsx\n// src/app/[locale]/layout.tsx\nexport const generateStaticParams = () => LOCALES.staticParams();\n// <html lang={LOCALES.languageTag(locale)}>, and `if (!LOCALES.isLocale(locale)) notFound();`\n// In <head>: <LocaleTransitionStyle /> (how text animates when the language switches)\n```\n\n```tsx\n// A language switch: unstyled links that remember the choice and switch in place (scroll kept, no entrance\n// replays, changed text animates to the new language)\nimport { LocaleLink } from \"@sharadox/internationalization-web-library/locale-link\";\n\n{\n  LOCALES.locales.map((other) => (\n    <LocaleLink key={other} locale={other} current={other === locale} cookie={LOCALES.cookie} className={styles.link}>\n      {other.toUpperCase()}\n    </LocaleLink>\n  ));\n}\n```\n\n```ts\nimport { translate } from \"@sharadox/internationalization-web-library/translate\";\ntranslate({ en: \"Contact\", pt: \"Contacto\" }, locale);\n```",
+  "modules": [
+    {
+      "name": "language-switch",
+      "summary": "",
+      "exports": [
+        {
+          "name": "LanguageSwitch",
+          "kind": "component",
+          "import": "@sharadox/internationalization-web-library/language-switch",
+          "signatures": ["LanguageSwitch(properties: LanguageSwitchProperties): Element"],
+          "summary": "EN / PT: one `LocaleLink` per locale in a labelled group, the shown one marked current. Switching keeps the reader\nwhere they are and remembers the choice. Unstyled: style it through `className` and `[aria-current]`.",
+          "examples": [
+            "<LanguageSwitch locales={LOCALES.locales} locale=\"en\" path=\"/services\" label=\"Language\" cookie={LOCALES.cookie} />"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LanguageSwitchProperties",
+          "kind": "interface",
+          "import": "@sharadox/internationalization-web-library/language-switch/type",
+          "signatures": ["interface LanguageSwitchProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "locales",
+              "type": "readonly string[]",
+              "optional": false,
+              "summary": "Every published locale, in the order they're offered.",
+              "default": ""
+            },
+            {
+              "name": "locale",
+              "type": "string",
+              "optional": false,
+              "summary": "The locale being shown.",
+              "default": ""
+            },
+            {
+              "name": "path",
+              "type": "string",
+              "optional": true,
+              "summary": "Where in the site the reader is, kept when switching (`/services`); the home page by default.",
+              "default": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "summary": "The group's name for assistive technology (\"Language\" / \"Idioma\").",
+              "default": ""
+            },
+            {
+              "name": "cookie",
+              "type": "string",
+              "optional": true,
+              "summary": "Cookie that remembers the choice; `\"locale\"` by default.",
+              "default": ""
+            },
+            {
+              "name": "element",
+              "type": "\"div\" | \"span\"",
+              "optional": true,
+              "summary": "The wrapping element: a `div` by default, a `span` inside a line of text.",
+              "default": ""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "language-tag",
+      "summary": "",
+      "exports": [
+        {
+          "name": "regionalTag",
+          "kind": "function",
+          "import": "@sharadox/internationalization-web-library/language-tag",
+          "signatures": ["regionalTag(tag: string): string"],
+          "summary": "A language tag with a region, for what can't be written without one: `Intl` numbers and dates and Open Graph's\n`og:locale`. A bare language gets its usual region (`pt` → `pt-PT`, `en` → `en-US`); a tag that already names a\nregion, or a language without a usual one, is kept.",
+          "examples": [
+            "new Intl.NumberFormat(regionalTag(\"pt\"), { style: \"currency\", currency: \"EUR\" }).format(12.5); // \"12,50 €\"\nregionalTag(\"en\"); // \"en-US\"\nregionalTag(\"pt-BR\"); // \"pt-BR\""
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "resolveLocale",
+          "kind": "function",
+          "import": "@sharadox/internationalization-web-library/language-tag",
+          "signatures": [
+            "resolveLocale(tag: string | undefined, locales: readonly Locale[], defaultLocale: Locale): Locale"
+          ],
+          "summary": "The published locale for any language tag (a browser's, a cookie's, a request's): the exact tag when it is\npublished (case ignored), else its base language (`pt-PT` → `pt`), else the default locale.",
+          "examples": [
+            "resolveLocale(\"pt-PT\", [\"en\", \"pt\"], \"en\"); // \"pt\"\nresolveLocale(\"fr-FR\", [\"en\", \"pt\"], \"en\"); // \"en\""
+          ],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "locale",
+      "summary": "",
+      "exports": [
+        {
+          "name": "defineLocales",
+          "kind": "function",
+          "import": "@sharadox/internationalization-web-library/locale",
+          "signatures": ["defineLocales(options: LocaleOptions<Locale>): Locales<Locale>"],
+          "summary": "Defines a site's languages once and returns every helper built on them. Adding a language is one more entry in\n`locales` (and its translations).",
+          "examples": [
+            "export const LOCALES = defineLocales({ locales: [\"en\", \"pt\"], defaultLocale: \"en\" });\nLOCALES.isLocale(\"pt\"); // true\nLOCALES.languageTag(\"pt\"); // \"pt\" (for <html lang> and hreflang)\nLOCALES.regionalTag(\"pt\"); // \"pt-PT\" (for Intl numbers and dates)\nLOCALES.resolveLocale(\"pt-PT\"); // \"pt\"\nLOCALES.alternates(\"/contact\"); // { en: \"/en/contact\", pt: \"/pt/contact\", \"x-default\": \"/en/contact\" }"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "Translated",
+          "kind": "type",
+          "import": "@sharadox/internationalization-web-library/locale/type",
+          "signatures": ["type Translated = Readonly<Record<Locale, string>>"],
+          "summary": "Copy in every locale of a site: `{ en: \"Contact\", pt: \"Contacto\" }`.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LocaleOptions",
+          "kind": "interface",
+          "import": "@sharadox/internationalization-web-library/locale/type",
+          "signatures": ["interface LocaleOptions"],
+          "summary": "Everything a site needs to know about its languages. Adding a language is one more entry in `locales`.",
+          "examples": [],
+          "members": [
+            {
+              "name": "locales",
+              "type": "readonly Locale[]",
+              "optional": false,
+              "summary": "Every published locale (route segment), for example `[\"en\", \"pt\"]`.",
+              "default": ""
+            },
+            {
+              "name": "defaultLocale",
+              "type": "NoInfer<Locale>",
+              "optional": false,
+              "summary": "The locale for visitors whose language isn't published, and the `x-default` alternate.",
+              "default": ""
+            },
+            {
+              "name": "cookie",
+              "type": "string",
+              "optional": true,
+              "summary": "Cookie that remembers a manual choice; `\"locale\"` by default.",
+              "default": ""
+            },
+            {
+              "name": "regionalTags",
+              "type": "Partial<Record<NoInfer<Locale>, string>>",
+              "optional": true,
+              "summary": "The tag with a region per locale, for `Intl` numbers and dates, when the usual one isn't right, for example\n`{ pt: \"pt-BR\" }`; `pt-PT` and `en-US` (American English) by default (see `regionalTag`).",
+              "default": ""
+            },
+            {
+              "name": "openGraphLocales",
+              "type": "Partial<Record<NoInfer<Locale>, string>>",
+              "optional": true,
+              "summary": "Open Graph locale per locale (`og:locale`), for example `{ en: \"en_GB\" }`; the regional tag's by default (`pt_PT`, `en_US`).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "Locales",
+          "kind": "interface",
+          "import": "@sharadox/internationalization-web-library/locale/type",
+          "signatures": ["interface Locales"],
+          "summary": "A site's locales with the helpers built on them (see `defineLocales`).",
+          "examples": [],
+          "members": [
+            {
+              "name": "locales",
+              "type": "readonly Locale[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "defaultLocale",
+              "type": "Locale",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "cookie",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "isLocale",
+              "type": "(value: unknown): value is Locale",
+              "optional": false,
+              "summary": "Narrows an untrusted value (a route segment, a form field) to a published locale.",
+              "default": ""
+            },
+            {
+              "name": "languageTag",
+              "type": "(locale: Locale): string",
+              "optional": false,
+              "summary": "The BCP 47 tag for `<html lang>`, hreflang and structured data: the locale itself (`pt`, `en`).",
+              "default": ""
+            },
+            {
+              "name": "regionalTag",
+              "type": "(locale: Locale): string",
+              "optional": false,
+              "summary": "The tag with a region, for `Intl` numbers and dates: `pt-PT`, `en-US` (see `regionalTag`).",
+              "default": ""
+            },
+            {
+              "name": "resolveLocale",
+              "type": "(tag: string | undefined): Locale",
+              "optional": false,
+              "summary": "The published locale for any language tag: exact, else its base language (`pt-PT` → `pt`), else the default.",
+              "default": ""
+            },
+            {
+              "name": "openGraphLocale",
+              "type": "(locale: Locale): string",
+              "optional": false,
+              "summary": "The Open Graph locale (`og:locale`).",
+              "default": ""
+            },
+            {
+              "name": "splitPath",
+              "type": "(address: string): { locale: Locale; path: string }",
+              "optional": false,
+              "summary": "An address's language and the rest of it: the first segment when it's a published locale (`/pt/services` is\n`pt` and `/services`), otherwise the default locale and `/` (for pages without route parameters, such as 404s).",
+              "default": ""
+            },
+            {
+              "name": "staticParams",
+              "type": "(): { locale: Locale }[]",
+              "optional": false,
+              "summary": "`[{ locale: \"en\" }, …]` for Next.js `generateStaticParams`.",
+              "default": ""
+            },
+            {
+              "name": "localePath",
+              "type": "(locale: Locale, path?: string): string",
+              "optional": false,
+              "summary": "The localized path of a page: `localePath(\"pt\", \"/contact\")` → `/pt/contact`.",
+              "default": ""
+            },
+            {
+              "name": "alternates",
+              "type": "(path?: string): Record<string, string>",
+              "optional": false,
+              "summary": "hreflang alternates of a page, with `x-default`: `{ en: \"/en/contact\", pt: \"/pt/contact\", \"x-default\": \"/en/contact\" }`.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "locale-link",
+      "summary": "",
+      "exports": [
+        {
+          "name": "LocaleLink",
+          "kind": "component",
+          "import": "@sharadox/internationalization-web-library/locale-link",
+          "signatures": ["LocaleLink(properties: LocaleLinkProperties): Element"],
+          "summary": "A link to the site in another language. It remembers the choice (so the site opens in it next time) and switches\nin place: the scroll position stays, entrance effects don't replay and changed text animates to the new language\n(add `LocaleTransitionStyle` once in `<head>`). Opening it in a new tab works as a normal link. Unstyled: style it\nthrough `className` and `[aria-current]`.",
+          "examples": [
+            "{LOCALES.locales.map((other) => (\n *   <LocaleLink key={other} locale={other} current={other === locale} cookie={LOCALES.cookie}>{other.toUpperCase()}</LocaleLink>\n * ))}"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LocaleLinkProperties",
+          "kind": "interface",
+          "import": "@sharadox/internationalization-web-library/locale-link/type",
+          "signatures": [
+            "interface LocaleLinkProperties extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, \"href\" | \"hrefLang\">"
+          ],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "locale",
+              "type": "string",
+              "optional": false,
+              "summary": "The locale the link switches to.",
+              "default": ""
+            },
+            {
+              "name": "href",
+              "type": "string",
+              "optional": true,
+              "summary": "Where in that locale; the locale's home (`/<locale>`) by default.",
+              "default": ""
+            },
+            {
+              "name": "current",
+              "type": "boolean",
+              "optional": true,
+              "summary": "Marks the link for the language being shown (`aria-current`); clicking it then does nothing.",
+              "default": ""
+            },
+            {
+              "name": "cookie",
+              "type": "string",
+              "optional": true,
+              "summary": "Cookie that remembers the choice; `\"locale\"` by default.",
+              "default": ""
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "locale-preference",
+      "summary": "",
+      "exports": [
+        {
+          "name": "rememberLocale",
+          "kind": "function",
+          "import": "@sharadox/internationalization-web-library/locale-preference",
+          "signatures": ["rememberLocale(locale: string, cookie?: string): void"],
+          "summary": "Remembers a manual language choice for a year (cookie), so `/` opens in it next time (see `localeRedirects`).\nCall it when the visitor switches language.",
+          "examples": ["rememberLocale(\"pt\", LOCALES.cookie);"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "locale-redirect",
+      "summary": "",
+      "exports": [
+        {
+          "name": "pathWithoutLocale",
+          "kind": "function",
+          "import": "@sharadox/internationalization-web-library/locale-redirect",
+          "signatures": ["pathWithoutLocale(locales: readonly string[]): string"],
+          "summary": "The paths that need a locale: everything except paths that already start with one, Next.js and Vercel internals\n(`_next`, `_vercel`, `api`), standard addresses (`.well-known`), the root icons (`icon`, `apple-icon`) and files (a\nname with an extension, such as `sitemap.xml` or `robots.txt`). A Next.js path pattern (lookaheads only, no capturing groups).",
+          "examples": ["new RegExp(`^/(?:${pathWithoutLocale([\"en\", \"pt\"])})$`).test(\"/license\"); // true"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "localeRedirects",
+          "kind": "function",
+          "import": "@sharadox/internationalization-web-library/locale-redirect",
+          "signatures": ["localeRedirects(properties: Locales<Locale>): LocaleRedirect[]"],
+          "summary": "Redirects for next.config `redirects()`. Any address without a locale (`/`, `/license`, `/services/web`) goes to\nthe same page in, in order: the locale the visitor picked before (the cookie set by `rememberLocale`), the locale\ntheir browser asks for first (Accept-Language) when it is published, and otherwise the default locale. Pages that\nstill don't exist then get the site's localized 404. Temporary, so search engines keep every `/<locale>` address.",
+          "examples": ["// next.config.ts\nexport default { redirects: async () => localeRedirects(LOCALES) };"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LocaleRedirect",
+          "kind": "interface",
+          "import": "@sharadox/internationalization-web-library/locale-redirect/type",
+          "signatures": ["interface LocaleRedirect"],
+          "summary": "One Next.js redirect, as returned from `redirects()` in next.config.",
+          "examples": [],
+          "members": [
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "destination",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "permanent",
+              "type": "false",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "has",
+              "type": "{ type: \"header\" | \"cookie\"; key: string; value: string }[]",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "locale-switch",
+      "summary": "",
+      "exports": [
+        {
+          "name": "LOCALE_TEXT_CLASS",
+          "kind": "constant",
+          "import": "@sharadox/internationalization-web-library/locale-switch",
+          "signatures": ["LOCALE_TEXT_CLASS: \"locale-text\""],
+          "summary": "View transition class of the text that changes language (styled by `LocaleTransitionStyle`).",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LOCALE_CANVAS_CLASS",
+          "kind": "constant",
+          "import": "@sharadox/internationalization-web-library/locale-switch",
+          "signatures": ["LOCALE_CANVAS_CLASS: \"locale-canvas\""],
+          "summary": "View transition class of canvases (globes and other WebGL), kept steady while the page is rebuilt.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "switchLocale",
+          "kind": "function",
+          "import": "@sharadox/internationalization-web-library/locale-switch",
+          "signatures": ["switchLocale(properties: LocaleSwitchOptions): Promise<void>"],
+          "summary": "Switches the page to another language without the feel of a reload: the reader stays on the same text, components skip\ntheir entrance effects (see `isSoftNavigation` in web-library), and, where the browser supports view transitions\nand the visitor allows motion, each visible piece of text that changes fades and unblurs from the old wording to\nthe new one while everything else stays still. Resolves when the new language is shown.",
+          "examples": [
+            "await switchLocale({ href: \"/pt\", navigate: (href) => router.push(href, { scroll: false }) });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LocaleSwitchOptions",
+          "kind": "interface",
+          "import": "@sharadox/internationalization-web-library/locale-switch/type",
+          "signatures": ["interface LocaleSwitchOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "href",
+              "type": "string",
+              "optional": false,
+              "summary": "Where to go, for example \"/pt/license\".",
+              "default": ""
+            },
+            {
+              "name": "navigate",
+              "type": "(href: string) => void",
+              "optional": false,
+              "summary": "Performs the navigation, for example `(href) => router.push(href, { scroll: false })`.",
+              "default": ""
+            },
+            {
+              "name": "timeoutMilliseconds",
+              "type": "number",
+              "optional": true,
+              "summary": "How long to wait for the new language to render before giving up, in milliseconds.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "locale-transition-style",
+      "summary": "",
+      "exports": [
+        {
+          "name": "LOCALE_TRANSITION_CSS",
+          "kind": "constant",
+          "import": "@sharadox/internationalization-web-library/locale-transition-style",
+          "signatures": [
+            "LOCALE_TRANSITION_CSS: \"\\n::view-transition-old(root),::view-transition-new(root){animation:none}\\n::view-transition-group(*.locale-text){animation-duration:.55s;animation-timing-func…"
+          ],
+          "summary": "The default language-switch animation: changed text blurs out and in, canvases cross-fade, the rest holds still.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LocaleTransitionStyle",
+          "kind": "component",
+          "import": "@sharadox/internationalization-web-library/locale-transition-style",
+          "signatures": ["LocaleTransitionStyle(properties: LocaleTransitionStyleProperties): Element"],
+          "summary": "Put once in `<head>`: how text changes when the language switches (see `switchLocale` and `LocaleLink`). Pass\n`css` to replace the default look, and, under a nonce-based Content-Security-Policy, the request's `nonce` (put on\nthe `<style>`; without one it carries no attribute).",
+          "examples": [
+            "<head><LocaleTransitionStyle /></head>",
+            "<head><LocaleTransitionStyle nonce={(await headers()).get(\"x-nonce\") ?? undefined} /></head>"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LocaleTransitionStyleProperties",
+          "kind": "interface",
+          "import": "@sharadox/internationalization-web-library/locale-transition-style/type",
+          "signatures": ["interface LocaleTransitionStyleProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "css",
+              "type": "string",
+              "optional": true,
+              "summary": "Replaces the default animation (view transition rules using the `locale-text` and `locale-canvas` classes).",
+              "default": ""
+            },
+            {
+              "name": "nonce",
+              "type": "string",
+              "optional": true,
+              "summary": "The request's Content-Security-Policy nonce, put on the `<style>`.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "translate",
+      "summary": "",
+      "exports": [
+        {
+          "name": "translate",
+          "kind": "function",
+          "import": "@sharadox/internationalization-web-library/translate",
+          "signatures": ["translate(value: Translated<Locale>, locale: NoInfer<Locale>): string"],
+          "summary": "Picks the copy for a locale.",
+          "examples": ["translate({ en: \"Contact\", pt: \"Contacto\" }, \"pt\"); // \"Contacto\""],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}

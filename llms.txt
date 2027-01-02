@@ -1,17 +1,108 @@
 # @sharadox/internationalization-web-library
 
-> One locale configuration → every i18n helper for Next.js App Router sites with /[locale] routes.
+> Languages for websites: one locale configuration, translations, language tags, hreflang alternates, remembered manual choices, locale redirects for Next.js and an unstyled locale link.
 
-- `/language-switch`: <LanguageSwitch locales locale path? label cookie? element?="div"|"span" className?> — one LocaleLink per locale (EN / PT) in a labelled group, the shown one aria-current; unstyled
-- `defineLocales({ locales: ["en","pt"], defaultLocale: "en", cookie?: "locale", regionalTags?, openGraphLocales? })` from `/locale` → { locales, defaultLocale, cookie, isLocale(value), languageTag(locale) (the bare locale: `pt`, for <html lang>/hreflang), regionalTag(locale) (`pt-PT`, `en-US`: for Intl numbers and dates), openGraphLocale(locale) (`pt_PT`, `en_US`), resolveLocale(tag) (exact → base language → default: `pt-PT` → `pt` → `en`), splitPath(address) → { locale, path } (default locale and "/" when the first segment isn't a locale), staticParams(), localePath(locale, path?), alternates(path?) }
-- `regionalTag(tag)`, `resolveLocale(tag, locales, defaultLocale)` from `/language-tag`
-- `translate({ en, pt }, locale)` from `/translate`
-- `localeRedirects(LOCALES)` from `/locale-redirect` → next.config redirects for "/": cookie → Accept-Language → default (permanent: false)
-- `rememberLocale(locale, cookie?)` from `/locale-preference` (cookie, 1 year)
-- `<LocaleLink locale current cookie className>` from `/locale-link` ("use client", next/link, remembers choice)
-- Types: Translated<Locale>, LocaleOptions, Locales from `/locale/type`
-- Peer deps: next, react. License: Sharadox Open Source License 0.3.0
-- /locale-redirect localeRedirects(LOCALES) redirects "/" and every path without a locale (except _next, _vercel, api, .well-known, icon, apple-icon and files with an extension) to the remembered → browser → default locale; pathWithoutLocale(locales) is the path pattern
-- /locale-switch switchLocale({ href, navigate, timeoutMilliseconds=3000 }): in-place language switch (scroll kept, beginSoftNavigation, view transition on changed visible text, canvases cross-fade); LocaleLink uses it (router.push scroll:false)
-- /locale-transition-style <LocaleTransitionStyle css? nonce? /> in <head>: default animation (LOCALE_TRANSITION_CSS); nonce goes on the <style> (nonce-based CSP)
-- switchLocale (0.2.2) keeps the reader on the same text (anchors on the first non-fixed page text at the top of the screen) and clears the soft-navigation mark 4s later
+Full documentation: https://sharadox.com/en/documentation/internationalization-web-library
+
+Languages for websites, defined once. One locale configuration gives every helper a multilingual Next.js site needs, so adding a language is one entry in a list, plus its translations.
+
+## Use
+
+```ts
+// content/locale.ts
+import { defineLocales } from "@sharadox/internationalization-web-library/locale";
+
+export const LOCALES = defineLocales({ locales: ["en", "pt"], defaultLocale: "en" });
+export type Locale = (typeof LOCALES.locales)[number];
+```
+
+```ts
+// next.config.ts: `/` opens in the remembered language, then the browser's, then the default
+import { localeRedirects } from "@sharadox/internationalization-web-library/locale-redirect";
+export default { redirects: async () => localeRedirects(LOCALES) };
+```
+
+```tsx
+// src/app/[locale]/layout.tsx
+export const generateStaticParams = () => LOCALES.staticParams();
+// <html lang={LOCALES.languageTag(locale)}>, and `if (!LOCALES.isLocale(locale)) notFound();`
+// In <head>: <LocaleTransitionStyle /> (how text animates when the language switches)
+```
+
+```tsx
+// A language switch: unstyled links that remember the choice and switch in place (scroll kept, no entrance
+// replays, changed text animates to the new language)
+import { LocaleLink } from "@sharadox/internationalization-web-library/locale-link";
+
+{
+  LOCALES.locales.map((other) => (
+    <LocaleLink key={other} locale={other} current={other === locale} cookie={LOCALES.cookie} className={styles.link}>
+      {other.toUpperCase()}
+    </LocaleLink>
+  ));
+}
+```
+
+```ts
+import { translate } from "@sharadox/internationalization-web-library/translate";
+translate({ en: "Contact", pt: "Contacto" }, locale);
+```
+
+## Install
+
+```sh
+pnpm add @sharadox/internationalization-web-library
+```
+
+## API
+
+Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://sharadox.com/en/documentation/internationalization-web-library.
+
+### `@sharadox/internationalization-web-library/language-switch`
+
+- `LanguageSwitch(properties: LanguageSwitchProperties): Element`: EN / PT: one `LocaleLink` per locale in a labelled group, the shown one marked current.
+- `interface LanguageSwitchProperties`
+
+### `@sharadox/internationalization-web-library/language-tag`
+
+- `regionalTag(tag: string): string`: A language tag with a region, for what can't be written without one: `Intl` numbers and dates and Open Graph's `og:locale`.
+- `resolveLocale(tag: string | undefined, locales: readonly Locale[], defaultLocale: Locale): Locale`: The published locale for any language tag (a browser's, a cookie's, a request's): the exact tag when it is published (case ignored), else its base language (`pt-PT` → `pt`), else the default locale.
+
+### `@sharadox/internationalization-web-library/locale`
+
+- `defineLocales(options: LocaleOptions<Locale>): Locales<Locale>`: Defines a site's languages once and returns every helper built on them.
+- `type Translated = Readonly<Record<Locale, string>>`: Copy in every locale of a site: `{ en: "Contact", pt: "Contacto" }`.
+- `interface LocaleOptions`: Everything a site needs to know about its languages.
+- `interface Locales`: A site's locales with the helpers built on them (see `defineLocales`).
+
+### `@sharadox/internationalization-web-library/locale-link`
+
+- `LocaleLink(properties: LocaleLinkProperties): Element`: A link to the site in another language.
+- `interface LocaleLinkProperties extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "hrefLang">`
+
+### `@sharadox/internationalization-web-library/locale-preference`
+
+- `rememberLocale(locale: string, cookie?: string): void`: Remembers a manual language choice for a year (cookie), so `/` opens in it next time (see `localeRedirects`).
+
+### `@sharadox/internationalization-web-library/locale-redirect`
+
+- `pathWithoutLocale(locales: readonly string[]): string`: The paths that need a locale: everything except paths that already start with one, Next.js and Vercel internals (`_next`, `_vercel`, `api`), standard addresses (`.well-known`), the root icons (`icon`, `apple-icon`) and files (a name with an extension, such as `sitemap.xml` or `robots.txt`).
+- `localeRedirects(properties: Locales<Locale>): LocaleRedirect[]`: Redirects for next.config `redirects()`.
+- `interface LocaleRedirect`: One Next.js redirect, as returned from `redirects()` in next.config.
+
+### `@sharadox/internationalization-web-library/locale-switch`
+
+- `LOCALE_TEXT_CLASS: "locale-text"`: View transition class of the text that changes language (styled by `LocaleTransitionStyle`).
+- `LOCALE_CANVAS_CLASS: "locale-canvas"`: View transition class of canvases (globes and other WebGL), kept steady while the page is rebuilt.
+- `switchLocale(properties: LocaleSwitchOptions): Promise<void>`: Switches the page to another language without the feel of a reload: the reader stays on the same text, components skip their entrance effects (see `isSoftNavigation` in web-library), and, where the browser supports view transitions and the visitor allows motion, each visible piece of text that changes fades and unblurs from the old wording to the new one while everything else stays still.
+- `interface LocaleSwitchOptions`
+
+### `@sharadox/internationalization-web-library/locale-transition-style`
+
+- `LOCALE_TRANSITION_CSS: "\n::view-transition-old(root),::view-transition-new(root){animation:none}\n::view-transition-group(*.locale-text){animation-duration:.55s;animation-timing-func…`: The default language-switch animation: changed text blurs out and in, canvases cross-fade, the rest holds still.
+- `LocaleTransitionStyle(properties: LocaleTransitionStyleProperties): Element`: Put once in `<head>`: how text changes when the language switches (see `switchLocale` and `LocaleLink`).
+- `interface LocaleTransitionStyleProperties`
+
+### `@sharadox/internationalization-web-library/translate`
+
+- `translate(value: Translated<Locale>, locale: NoInfer<Locale>): string`: Picks the copy for a locale.
